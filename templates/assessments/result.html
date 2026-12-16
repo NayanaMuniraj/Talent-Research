@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="alert {% if attempt.is_qualified %}alert-success{% else %}alert-danger{% endif %}">
+    <h1 class="h4">Score: {{ attempt.score_pct }}%</h1>
+    <p class="mb-0">{% if attempt.is_qualified %}Qualified.{% else %}Not qualified. You can re-attempt after the cool-off period.{% endif %}</p>
+  </div>
+  <a href="{% url 'assessments:home' %}">Back</a>
+{% endblock %}

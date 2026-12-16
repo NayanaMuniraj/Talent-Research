@@ -1,0 +1,44 @@
+/* Interview Platform - base styles (kept intentionally light for Step 1) */
+
+:root {
+  --ip-brand: #0d6efd;
+  --ip-muted: #6c757d;
+}
+
+body {
+  background-color: #f6f7fb;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.card {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+}
+
+main.container {
+  max-width: 1100px;
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.925rem;
+}
+
+.invalid-feedback.d-block {
+  font-size: 0.85rem;
+}
+
+footer {
+  background-color: #fff;
+}
+
+@media (max-width: 575.98px) {
+  main.container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}

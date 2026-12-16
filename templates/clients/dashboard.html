@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Client Dashboard - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+  {% if not profile.is_complete %}
+    <div class="alert alert-info">
+      Add your company details to get started.
+      <a href="{% url 'clients:profile_edit' %}" class="alert-link">Complete your profile</a>.
+    </div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1 class="h4 card-title">Client Dashboard</h1>
+          <p class="text-muted mb-0">
+            Signed in as {{ user.get_full_name }} ({{ user.email }}).
+          </p>
+        </div>
+        <a class="btn btn-sm btn-primary" href="{% url 'clients:profile_edit' %}">Edit profile</a>
+      </div>
+      <hr>
+      <dl class="row small mb-3">
+        <dt class="col-sm-3">Company</dt>
+        <dd class="col-sm-9">{{ profile.company_name|default:"-" }}</dd>
+        <dt class="col-sm-3">Designation</dt>
+        <dd class="col-sm-9">{{ profile.designation|default:"-" }}</dd>
+        <dt class="col-sm-3">Website</dt>
+        <dd class="col-sm-9">
+          {% if profile.website %}<a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile.website }}</a>{% else %}-{% endif %}
+        </dd>
+      </dl>
+      <p class="mb-0 text-muted small">Candidate search, unlocks and hiring tools will appear here in later steps.</p>
+    </div>
+  </div>
+{% endblock %}

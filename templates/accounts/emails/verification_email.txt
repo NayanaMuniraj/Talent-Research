@@ -1,0 +1,13 @@
+Hello {{ user.get_short_name }},
+
+Thanks for registering on {{ site_name }}.
+
+Please confirm your email address by opening the link below:
+
+{{ verification_url }}
+
+The link can be used once and expires in {{ timeout_days }} days.
+
+If you did not create this account, you can safely ignore this email.
+
+-- {{ site_name }}

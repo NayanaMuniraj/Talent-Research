@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h1 class="h4 card-title">Candidate Dashboard</h1>
+      <p class="text-muted mb-0">
+        Signed in as {{ user.get_full_name }} ({{ user.email }}).
+      </p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h2 class="h5 mb-0">Your profile</h2>
+        <span class="badge {% if profile.is_complete %}text-bg-success{% else %}text-bg-warning{% endif %}">
+          {% if profile.is_complete %}Complete{% else %}Incomplete{% endif %}
+        </span>
+      </div>
+
+      <div class="progress mb-3" role="progressbar" aria-label="Profile completion"
+           aria-valuenow="{{ completion_percent }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ completion_percent }}%">{{ completion_percent }}%</div>
+      </div>
+
+      {% if missing_fields %}
+        <p class="mb-1">Still missing:</p>
+        <ul class="small text-muted">
+          {% for item in missing_fields %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        <p class="small text-muted">Your profile must be complete before you can book a qualifying test.</p>
+      {% else %}
+        <p><a class="btn btn-success" href="{% url 'assessments:home' %}">Qualifying test</a></p>
+      {% endif %}
+
+      <a class="btn btn-primary" href="{% url 'candidates:profile_edit' %}">
+        {% if profile.is_complete %}Edit profile{% else %}Complete your profile{% endif %}
+      </a>
+      <a class="btn btn-outline-secondary" href="{% url 'candidates:profile' %}">View profile</a>
+    </div>
+  </div>
+{% endblock %}

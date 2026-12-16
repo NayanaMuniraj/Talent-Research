@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Interviewer Dashboard - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+  {% if not profile.is_approved %}
+    <div class="alert alert-warning">
+      Your interviewer account is awaiting admin approval. You will be able to receive interviews once it is approved.
+    </div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1 class="h4 card-title">Interviewer Dashboard</h1>
+          <p class="text-muted mb-0">
+            Signed in as {{ user.get_full_name }} ({{ user.email }}).
+          </p>
+        </div>
+        <a class="btn btn-sm btn-primary" href="{% url 'interviewers:profile_edit' %}">Edit profile</a>
+      </div>
+      <hr>
+      <dl class="row small mb-3">
+        <dt class="col-sm-3">Experience</dt>
+        <dd class="col-sm-9">{% if profile.years_of_experience is not None %}{{ profile.years_of_experience }} years{% else %}-{% endif %}</dd>
+        <dt class="col-sm-3">Interviews for</dt>
+        <dd class="col-sm-9">{% for role in job_roles %}<span class="badge text-bg-light border me-1">{{ role.name }}</span>{% empty %}-{% endfor %}</dd>
+      </dl>
+      <p class="mb-0 text-muted small">Assigned interviews, ratings and feedback will appear here in later steps.</p>
+    </div>
+  </div>
+{% endblock %}

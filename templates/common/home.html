@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Welcome - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <h1 class="display-6">{{ SITE_NAME }}</h1>
+    <p class="lead text-muted">Register as a candidate, an interviewer, or a client to get started.</p>
+    <a class="btn btn-primary me-2" href="{% url 'accounts:register' %}">Create an account</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Login</a>
+  </div>
+{% endblock %}

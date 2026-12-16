@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}My profile - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h1 class="h4 mb-0">{{ profile.full_name }}</h1>
+            <div class="text-muted small">{{ profile.email }}{% if profile.phone %} &middot; {{ profile.phone }}{% endif %}</div>
+          </div>
+          <a class="btn btn-sm btn-primary" href="{% url 'candidates:profile_edit' %}">Edit profile</a>
+        </div>
+
+        {% if missing_fields %}
+          <div class="alert alert-warning small mt-3 mb-0">
+            Profile {{ completion_percent }}% complete. Missing: {{ missing_fields|join:", " }}.
+          </div>
+        {% endif %}
+
+        <hr>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Qualification</dt>
+          <dd class="col-sm-8">{{ profile.get_qualification_display|default:"-" }}</dd>
+
+          <dt class="col-sm-4">Courses / certifications</dt>
+          <dd class="col-sm-8">{{ profile.courses|linebreaksbr|default:"-" }}</dd>
+
+          <dt class="col-sm-4">Target role</dt>
+          <dd class="col-sm-8">{{ profile.target_role|default:"-" }}</dd>
+
+          <dt class="col-sm-4">Experience</dt>
+          <dd class="col-sm-8">
+            {% if profile.is_fresher %}<span class="badge text-bg-info">Fresher</span>
+            {% else %}{{ profile.experience_display|default:"-" }}{% endif %}
+          </dd>
+
+          <dt class="col-sm-4">Skills</dt>
+          <dd class="col-sm-8">
+            {% for skill in skills %}<span class="badge text-bg-light border me-1">{{ skill.name }}</span>
+            {% empty %}-{% endfor %}
+          </dd>
+
+          <dt class="col-sm-4">GitHub</dt>
+          <dd class="col-sm-8">
+            {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">{{ profile.github_url }}</a>{% else %}-{% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h2 class="h5">Projects</h2>
+        {% for project in projects %}
+          <div class="mb-3">
+            <div class="fw-semibold">
+              {{ project.title }}
+              {% if project.link %}<a class="small ms-2" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">link</a>{% endif %}
+            </div>
+            {% if project.tech_stack %}<div class="small text-muted">{{ project.tech_stack }}</div>{% endif %}
+            {% if project.description %}<div class="small">{{ project.description|linebreaksbr }}</div>{% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">No projects added yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5">Results</h2>
+        <p class="mb-1">
+          Best rating:
+          {% if profile.best_rating %}<strong>{{ profile.best_rating }}</strong>{% else %}<span class="text-muted">not rated yet</span>{% endif %}
+        </p>
+        <p class="text-muted small mb-0">Test scores, interviews and reviews will appear here in later steps.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5">Documents</h2>
+
+        <ul class="list-unstyled">
+          {% for doc in documents %}
+            <li class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div class="text-truncate">
+                <a href="{% url 'candidates:document_download' doc.pk %}">{{ doc.original_name }}</a>
+                <div class="small text-muted">
+                  {{ doc.get_doc_type_display }}{% if doc.pk == profile.resume_id %} &middot; <span class="text-success">current resume</span>{% endif %}
+                </div>
+              </div>
+              <form method="post" action="{% url 'candidates:document_delete' doc.pk %}"
+                    onsubmit="return confirm('Delete this document?');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </li>
+          {% empty %}
+            <li class="text-muted small">No documents uploaded yet.</li>
+          {% endfor %}
+        </ul>
+
+        <hr>
+        <form method="post" action="{% url 'candidates:document_upload' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "accounts/_form_field.html" with field=upload_form.doc_type %}
+          {% include "accounts/_form_field.html" with field=upload_form.file %}
+          <button type="submit" class="btn btn-outline-primary w-100">Upload</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

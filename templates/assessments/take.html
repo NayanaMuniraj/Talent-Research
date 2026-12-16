@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="alert alert-info sticky-top">Time left: <strong id="timer"></strong></div>
+  <form method="post" id="test-form">{% csrf_token %}
+    {% for q in questions %}
+      <fieldset class="card card-body mb-3">
+        <legend class="h6">{{ forloop.counter }}. {{ q.text|linebreaksbr }}</legend>
+        {% for option in q.options %}
+          <label class="form-check">
+            <input class="form-check-input" type="radio" name="q{{ q.pk }}" value="{{ forloop.counter }}">
+            <span class="form-check-label">{{ option }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary">Submit test</button>
+  </form>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const end = Date.now() + {{ seconds_left }} * 1000;
+  const tick = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    document.getElementById("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    if (s === 0) { clearInterval(id); document.getElementById("test-form").submit(); }
+  };
+  const id = setInterval(tick, 1000);
+  tick();
+</script>
+{% endblock %}

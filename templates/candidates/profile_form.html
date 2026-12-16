@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Edit profile - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3">Edit profile</h1>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <h2 class="h6 text-uppercase text-muted">Personal</h2>
+          <div class="row">
+            <div class="col-md-6">{% include "accounts/_form_field.html" with field=form.first_name %}</div>
+            <div class="col-md-6">{% include "accounts/_form_field.html" with field=form.last_name %}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input class="form-control" value="{{ user.email }}" disabled>
+              </div>
+            </div>
+            <div class="col-md-6">{% include "accounts/_form_field.html" with field=form.phone %}</div>
+          </div>
+
+          <h2 class="h6 text-uppercase text-muted mt-2">Education</h2>
+          {% include "accounts/_form_field.html" with field=form.qualification %}
+          {% include "accounts/_form_field.html" with field=form.courses %}
+
+          <h2 class="h6 text-uppercase text-muted mt-2">Career</h2>
+          <div class="row">
+            <div class="col-md-6">{% include "accounts/_form_field.html" with field=form.target_role %}</div>
+            <div class="col-md-6">{% include "accounts/_form_field.html" with field=form.experience_years %}</div>
+          </div>
+          {% include "accounts/_form_field.html" with field=form.skills %}
+
+          <h2 class="h6 text-uppercase text-muted mt-2">Work</h2>
+          {% include "accounts/_form_field.html" with field=form.github_url %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5">Projects</h2>
+          <p class="text-muted small">Add up to 10 projects. Tick "Delete" to remove one.</p>
+
+          {{ project_formset.management_form }}
+          {% if project_formset.non_form_errors %}
+            <div class="alert alert-danger">{{ project_formset.non_form_errors }}</div>
+          {% endif %}
+
+          {% for pform in project_formset %}
+            <div class="border rounded p-3 mb-3">
+              {% for hidden in pform.hidden_fields %}{{ hidden }}{% endfor %}
+              {% if pform.non_field_errors %}
+                <div class="alert alert-danger">{{ pform.non_field_errors }}</div>
+              {% endif %}
+              <div class="row">
+                <div class="col-md-6">{% include "accounts/_form_field.html" with field=pform.title %}</div>
+                <div class="col-md-6">{% include "accounts/_form_field.html" with field=pform.tech_stack %}</div>
+              </div>
+              {% include "accounts/_form_field.html" with field=pform.description %}
+              {% include "accounts/_form_field.html" with field=pform.link %}
+              {% if pform.instance.pk %}
+                <div class="form-check">
+                  {{ pform.DELETE }}
+                  <label class="form-check-label" for="{{ pform.DELETE.id_for_label }}">Delete this project</label>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save profile</button>
+        <a class="btn btn-outline-secondary" href="{% url 'candidates:dashboard' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

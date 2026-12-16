@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4 card-title">Admin Dashboard</h1>
+      <p class="text-muted mb-0">
+        Signed in as {{ user.get_full_name }} ({{ user.email }}).
+      </p>
+      <hr>
+      <p class="mb-0 text-muted small">The full admin panel will be built in a later step. Use /admin/ for model management.</p>
+    </div>
+  </div>
+{% endblock %}
