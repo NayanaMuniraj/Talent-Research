@@ -28,6 +28,7 @@
         <li{% if "Skills" not in missing_fields %} class="done"{% endif %}>Skills</li>
         <li{% if "City" not in missing_fields %} class="done"{% endif %}>City</li>
         <li{% if "Resume" not in missing_fields %} class="done"{% endif %}>Resume</li>
+        {% if profile.needs_projects %}<li{% if "Projects" not in missing_fields %} class="done"{% endif %}>Projects</li>{% endif %}
       </ul>
       <a class="btn btn-primary" href="{% url 'candidates:profile_edit' %}">Edit profile</a>
       <a class="btn btn-outline-primary" href="{% url 'candidates:profile' %}">View profile and resume</a>

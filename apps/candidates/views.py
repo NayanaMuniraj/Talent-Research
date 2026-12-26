@@ -69,7 +69,14 @@ class ProfileUpdateView(CandidateMixin, ProfileEditView):
         self.object = self.get_object()
         form = self.get_form()
         formset = ProjectFormSet(request.POST, instance=self.object, prefix="projects")
-        if form.is_valid() and formset.is_valid():
+        valid = form.is_valid() and formset.is_valid()
+        if valid and form.cleaned_data.get("experience_years"):
+            kept = [f for f in formset.forms
+                    if f.cleaned_data.get("title") and not f.cleaned_data.get("DELETE")]
+            if not kept:
+                formset.non_form_errors().append("Add at least one project. It is required for experienced candidates.")
+                valid = False
+        if valid:
             with transaction.atomic():
                 self.object = form.save()
                 formset.save()

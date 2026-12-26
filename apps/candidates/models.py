@@ -102,6 +102,11 @@ class CandidateProfile(TimeStampedModel):
             return "Fresher"
         return f"{self.experience_years.normalize():f} years"
 
+    @property
+    def needs_projects(self):
+        """Projects are mandatory for experienced candidates, optional for freshers."""
+        return bool(self.pk and self.experience_years and self.experience_years > 0)
+
     def missing_fields(self):
         """Labels of required profile items that are still empty."""
         missing = []
@@ -119,14 +124,16 @@ class CandidateProfile(TimeStampedModel):
             missing.append("City")
         if not self.resume_id:
             missing.append("Resume")
+        if self.needs_projects and not self.projects.exists():
+            missing.append("Projects")
         return missing
 
     REQUIRED_FIELD_COUNT = 7
 
     @property
     def completion_percent(self):
-        done = self.REQUIRED_FIELD_COUNT - len(self.missing_fields())
-        return round(done * 100 / self.REQUIRED_FIELD_COUNT)
+        total = self.REQUIRED_FIELD_COUNT + self.needs_projects
+        return round((total - len(self.missing_fields())) * 100 / total)
 
     @property
     def is_complete(self):

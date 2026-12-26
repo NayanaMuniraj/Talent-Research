@@ -124,7 +124,7 @@ class ProjectForm(forms.ModelForm):
         model = Project
         fields = ("title", "description", "tech_stack", "link")
         widgets = {
-            "title": forms.TextInput(attrs=BOOTSTRAP_INPUT),
+            "title": forms.TextInput(attrs=BOOTSTRAP_INPUT | {"autocomplete": "off"}),
             "description": forms.Textarea(attrs=BOOTSTRAP_INPUT | {"rows": 2}),
             "tech_stack": forms.TextInput(attrs=BOOTSTRAP_INPUT),
             "link": forms.URLInput(attrs=BOOTSTRAP_INPUT | {"placeholder": "https://"}),

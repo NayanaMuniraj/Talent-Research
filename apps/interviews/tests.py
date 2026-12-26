@@ -26,3 +26,13 @@ class PortalTests(TestCase):
         self.client.force_login(user)
         for name in ("candidates:profile", "candidates:profile_edit", "interviews:home"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+class ProjectRuleTests(TestCase):
+    def test_projects_required_only_with_experience(self):
+        user = User.objects.create_user("p@example.com", "Str0ng-pass!", first_name="P", last_name="Q")
+        self.client.force_login(user)
+        data = {"first_name": "P", "last_name": "Q", "experience_years": "2",
+                "projects-TOTAL_FORMS": "0", "projects-INITIAL_FORMS": "0"}
+        url = reverse("candidates:profile_edit")
+        self.assertContains(self.client.post(url, data), "Add at least one project")
+        self.assertEqual(self.client.post(url, data | {"experience_years": "0"}).status_code, 302)
