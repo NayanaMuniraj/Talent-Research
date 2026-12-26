@@ -7,7 +7,7 @@
         <legend class="h6">{{ forloop.counter }}. {{ q.text|linebreaksbr }}</legend>
         {% for option in q.options %}
           <label class="form-check">
-            <input class="form-check-input" type="radio" name="q{{ q.pk }}" value="{{ forloop.counter }}">
+            <input class="form-check-input" type="radio" name="q{{ q.pk }}" value="{{ forloop.counter }}" {% if q.selected == forloop.counter %}checked{% endif %}>
             <span class="form-check-label">{{ option }}</span>
           </label>
         {% endfor %}
@@ -19,6 +19,16 @@
 {% block extra_js %}
 <script>
   const end = Date.now() + {{ seconds_left }} * 1000;
+  const form = document.getElementById("test-form");
+  form.addEventListener("change", (e) => {
+    const data = new FormData();
+    data.append("question", e.target.name.slice(1));
+    data.append("value", e.target.value);
+    fetch("{% url 'assessments:save' attempt.pk %}", {
+      method: "POST", body: data,
+      headers: {"X-CSRFToken": form.csrfmiddlewaretoken.value},
+    }).catch(() => {});
+  });
   const tick = () => {
     const s = Math.max(0, Math.round((end - Date.now()) / 1000));
     document.getElementById("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

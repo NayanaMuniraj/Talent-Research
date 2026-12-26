@@ -24,6 +24,7 @@ class RegistrationForm(forms.ModelForm):
         widget=forms.Select(attrs={"class": "form-select"}),
         error_messages={"invalid_choice": "Select a valid profile type."},
     )
+    phone = forms.RegexField(label="Phone number", regex=r"^\+?[0-9]{10,15}$", widget=forms.TextInput(attrs=BOOTSTRAP_INPUT))
     password1 = forms.CharField(
         label="Password",
         strip=False,
@@ -97,6 +98,10 @@ class RegistrationForm(forms.ModelForm):
         user.is_email_verified = False
         if commit:
             user.save()
+            profile = getattr(user, "candidate_profile", None)
+            if profile:
+                profile.phone = self.cleaned_data["phone"]
+                profile.save(update_fields=["phone", "updated_at"])
         return user
 
 

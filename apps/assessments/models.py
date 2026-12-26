@@ -14,7 +14,13 @@ class ExperienceLevel(models.TextChoices):
     SENIOR = "senior", "Senior (7+ years)"
 
 
+class Section(models.TextChoices):
+    APTITUDE = "aptitude", "Aptitude and reasoning"
+    TECHNICAL = "technical", "Technical"
+
+
 class Question(TimeStampedModel):
+    section = models.CharField(max_length=10, choices=Section.choices, default=Section.TECHNICAL)
     role = models.ForeignKey(JobRole, on_delete=models.CASCADE, null=True, blank=True, related_name="questions")
     skill = models.ForeignKey(Skill, on_delete=models.CASCADE, null=True, blank=True, related_name="questions")
     experience_level = models.CharField(max_length=10, choices=ExperienceLevel.choices, default=ExperienceLevel.ANY)
@@ -32,8 +38,6 @@ class Question(TimeStampedModel):
         return self.text[:70]
 
     def clean(self):
-        if self.role_id is None and self.skill_id is None:
-            raise ValidationError("Choose a role or a skill.")
         if not isinstance(self.options, list) or len(self.options) < 2:
             raise ValidationError("Add at least two options.")
         if self.answer is not None and not 1 <= self.answer <= len(self.options):
@@ -50,6 +54,7 @@ class TestAttempt(TimeStampedModel):
     OPEN = (Status.SCHEDULED, Status.IN_PROGRESS)
 
     profile = models.ForeignKey("candidates.CandidateProfile", on_delete=models.CASCADE, related_name="test_attempts")
+    round = models.ForeignKey("interviews.Round", on_delete=models.CASCADE, null=True, blank=True, related_name="test_attempts")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.SCHEDULED)
     scheduled_for = models.DateTimeField()
     started_at = models.DateTimeField(null=True, blank=True)
@@ -72,6 +77,7 @@ class AttemptQuestion(models.Model):
     """Snapshot, so later edits to the bank never change past results."""
 
     attempt = models.ForeignKey(TestAttempt, on_delete=models.CASCADE, related_name="questions")
+    section = models.CharField(max_length=10, choices=Section.choices, default=Section.TECHNICAL)
     text = models.TextField()
     options = models.JSONField()
     answer = models.PositiveSmallIntegerField()

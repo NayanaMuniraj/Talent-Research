@@ -1,13 +1,12 @@
-from django.contrib import messages
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
 
 from apps.candidates.models import CandidateProfile
 from apps.common.decorators import candidate_required
 
 from . import services
-from .forms import ScheduleForm
 from .models import TestAttempt
 
 
@@ -21,38 +20,7 @@ def _attempt(request, pk):
 
 @candidate_required
 def test_home(request):
-    profile = _profile(request)
-    services.refresh(profile)
-    form = ScheduleForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        try:
-            services.schedule(profile, form.cleaned_data["scheduled_for"])
-        except services.AssessmentError as error:
-            messages.error(request, str(error))
-        else:
-            messages.success(request, "Test booked.")
-            return redirect("assessments:home")
-    current = profile.test_attempts.filter(status__in=TestAttempt.OPEN).first()
-    return render(request, "assessments/home.html", {
-        "form": form,
-        "current": current,
-        "can_start": current and current.scheduled_for <= timezone.now(),
-        "attempts": profile.test_attempts.all(),
-        "qualified": profile.test_attempts.filter(is_qualified=True).exists(),
-        "next_allowed": services.next_allowed_at(profile),
-        "complete": profile.is_complete,
-    })
-
-
-@candidate_required
-@require_POST
-def start_test(request, pk):
-    try:
-        services.start(_attempt(request, pk))
-    except services.AssessmentError as error:
-        messages.error(request, str(error))
-        return redirect("assessments:home")
-    return redirect("assessments:take", pk=pk)
+    return redirect("interviews:home")
 
 
 @candidate_required
@@ -72,6 +40,14 @@ def take_test(request, pk):
         "questions": attempt.questions.all(),
         "seconds_left": max(int(seconds), 0),
     })
+
+
+@candidate_required
+@require_POST
+def save(request, pk):
+    saved = services.save_answer(
+        _attempt(request, pk), request.POST.get("question") or 0, request.POST.get("value"))
+    return JsonResponse({"saved": saved}, status=200 if saved else 409)
 
 
 @candidate_required

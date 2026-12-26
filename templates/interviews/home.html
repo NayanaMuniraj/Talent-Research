@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My interview - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">My interview</h1>
+<p class="text-muted">Complete each step to reach your interview.</p>
+<ol class="steps">
+  <li{% if complete or current %} class="done"{% endif %}>Profile</li>
+  <li{% if current %} class="done"{% endif %}>Fee payment</li>
+  <li{% if current.slot %} class="done"{% endif %}>Slot booking</li>
+  <li{% if current.test_passed %} class="done"{% endif %}>Screening test</li>
+  <li>Interview</li>
+</ol>
+<div class="card"><div class="card-body">
+{% if current %}
+  <p>Fee paid: ₹{{ current.amount }}</p>
+  {% if current.slot %}
+    <p>Slot: {{ current.slot.starts_at|date:"d M Y, H:i" }} with {{ current.slot.interviewer }}</p>
+  {% else %}
+    <h2 class="h5">Book a slot</h2>
+    {% for s in slots %}
+      <form method="post" action="{% url 'interviews:book' s.pk %}" class="mb-2">{% csrf_token %}
+        <button class="btn btn-outline-primary">{{ s.starts_at|date:"d M Y, H:i" }} - {{ s.interviewer }}</button>
+      </form>
+    {% empty %}<p>No matching slots yet.</p>{% endfor %}
+  {% endif %}
+  {% if current.test_passed %}
+    {% if current.slot %}<p>Test cleared. {% if current.slot.meeting_link %}<a href="{{ current.slot.meeting_link }}">Join interview</a>{% else %}The meeting link will appear here.{% endif %}</p>{% endif %}
+  {% elif current.slot %}
+    <p>50 questions, 40 minutes, pass mark {{ current.pass_mark }}. Chances left: {{ chances }}.</p>
+    {% if attempt %}<a class="btn btn-primary" href="{% url 'assessments:take' attempt.pk %}">Resume test</a>
+    {% else %}<form method="post" action="{% url 'interviews:test' %}">{% csrf_token %}<button class="btn btn-primary">Start test</button></form>{% endif %}
+  {% endif %}
+{% elif not complete %}
+  <p><a href="{% url 'candidates:profile_edit' %}">Complete your profile</a> and <a href="{% url 'candidates:profile' %}">upload your resume</a> before paying.</p>
+{% elif order %}
+  <form method="post" action="{% url 'interviews:confirm' %}" id="pay">{% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order.order_id }}">
+    <input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature">
+    <button class="btn btn-success">Pay ₹{{ order.amount }}{% if mode == "demo" %} (demo){% endif %}</button>
+  </form>
+{% else %}
+  <form method="post" action="{% url 'interviews:pay' %}">{% csrf_token %}<button class="btn btn-primary">Continue to pay ₹{{ fee }}</button></form>
+{% endif %}
+</div></div>
+
+{% for r in rounds %}{% if r.published %}
+  <div class="card card-body mt-3">
+    <strong>{{ r.get_result_display }}</strong>
+    <p>Communication {{ r.communication|default:"-" }}/5, Technical {{ r.technical|default:"-" }}/5, Problem solving {{ r.problem_solving|default:"-" }}/5, Professionalism {{ r.professionalism|default:"-" }}/5</p>
+    <p>{{ r.feedback|linebreaksbr }}</p>
+    {% if r.video %}<a href="{% url 'interviews:video' r.pk %}">Watch interview video</a>{% endif %}
+  </div>
+{% endif %}{% endfor %}
+{% endblock %}
+{% block extra_js %}
+{% if order and mode == "razorpay" %}
+{{ order.order_id|json_script:"order-id" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  const form = document.getElementById("pay");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    new Razorpay({
+      key: "{{ key_id|escapejs }}",
+      order_id: JSON.parse(document.getElementById("order-id").textContent),
+      handler: (r) => {
+        form.razorpay_payment_id.value = r.razorpay_payment_id;
+        form.razorpay_signature.value = r.razorpay_signature;
+        form.submit();
+      },
+    }).open();
+  });
+</script>
+{% endif %}
+{% endblock %}

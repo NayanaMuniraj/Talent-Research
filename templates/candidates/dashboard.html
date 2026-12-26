@@ -1,43 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Candidate Dashboard - {{ SITE_NAME }}{% endblock %}
 {% block content %}
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h1 class="h4 card-title">Candidate Dashboard</h1>
-      <p class="text-muted mb-0">
-        Signed in as {{ user.get_full_name }} ({{ user.email }}).
-      </p>
-    </div>
+<section class="hero">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.email }}</h1>
+    <p>{% if profile.is_complete %}Your profile is ready. Continue to your interview.{% else %}Finish your profile to unlock payment and slot booking.{% endif %}</p>
+    {% if profile.is_complete %}
+      <a class="btn btn-light" href="{% url 'interviews:home' %}">Go to my interview</a>
+    {% else %}
+      <a class="btn btn-light" href="{% url 'candidates:profile_edit' %}">Complete your profile</a>
+    {% endif %}
   </div>
-
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <h2 class="h5 mb-0">Your profile</h2>
-        <span class="badge {% if profile.is_complete %}text-bg-success{% else %}text-bg-warning{% endif %}">
-          {% if profile.is_complete %}Complete{% else %}Incomplete{% endif %}
-        </span>
-      </div>
-
-      <div class="progress mb-3" role="progressbar" aria-label="Profile completion"
-           aria-valuenow="{{ completion_percent }}" aria-valuemin="0" aria-valuemax="100">
-        <div class="progress-bar" style="width: {{ completion_percent }}%">{{ completion_percent }}%</div>
-      </div>
-
-      {% if missing_fields %}
-        <p class="mb-1">Still missing:</p>
-        <ul class="small text-muted">
-          {% for item in missing_fields %}<li>{{ item }}</li>{% endfor %}
-        </ul>
-        <p class="small text-muted">Your profile must be complete before you can book a qualifying test.</p>
-      {% else %}
-        <p><a class="btn btn-success" href="{% url 'assessments:home' %}">Qualifying test</a></p>
-      {% endif %}
-
-      <a class="btn btn-primary" href="{% url 'candidates:profile_edit' %}">
-        {% if profile.is_complete %}Edit profile{% else %}Complete your profile{% endif %}
-      </a>
-      <a class="btn btn-outline-secondary" href="{% url 'candidates:profile' %}">View profile</a>
-    </div>
+  <div class="ring" style="--value: {{ completion_percent }}" role="img" aria-label="Profile {{ completion_percent }}% complete">
+    <span>{{ completion_percent }}%</span>
   </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Profile checklist</h2>
+      <ul class="checklist">
+        <li{% if "Phone number" not in missing_fields %} class="done"{% endif %}>Phone number</li>
+        <li{% if "Qualification" not in missing_fields %} class="done"{% endif %}>Qualification</li>
+        <li{% if "Target interview role" not in missing_fields %} class="done"{% endif %}>Target interview role</li>
+        <li{% if "Experience" not in missing_fields %} class="done"{% endif %}>Experience</li>
+        <li{% if "Skills" not in missing_fields %} class="done"{% endif %}>Skills</li>
+        <li{% if "City" not in missing_fields %} class="done"{% endif %}>City</li>
+        <li{% if "Resume" not in missing_fields %} class="done"{% endif %}>Resume</li>
+      </ul>
+      <a class="btn btn-primary" href="{% url 'candidates:profile_edit' %}">Edit profile</a>
+      <a class="btn btn-outline-primary" href="{% url 'candidates:profile' %}">View profile and resume</a>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">How it works</h2>
+      <ol class="journey">
+        <li><strong>Pay the fee</strong>Once your profile is complete.</li>
+        <li><strong>Book a slot</strong>Choose a time that suits you.</li>
+        <li><strong>Take the test</strong>50 questions in 40 minutes.</li>
+        <li><strong>Attend the interview</strong>The link appears after you pass.</li>
+        <li><strong>Get feedback</strong>Ratings and comments from your interviewer.</li>
+      </ol>
+    </div></div>
+  </div>
+</div>
 {% endblock %}

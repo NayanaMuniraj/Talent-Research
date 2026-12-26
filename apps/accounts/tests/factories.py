@@ -25,6 +25,7 @@ def registration_payload(**overrides):
         "last_name": "Rao",
         "email": "asha.rao@example.com",
         "role": User.Roles.CANDIDATE,
+        "phone": "9999999999",
         "password1": VALID_PASSWORD,
         "password2": VALID_PASSWORD,
     }

@@ -30,6 +30,7 @@
           </div>
 
           <h2 class="h6 text-uppercase text-muted mt-2">Education</h2>
+          {% include "accounts/_form_field.html" with field=form.city %}
           {% include "accounts/_form_field.html" with field=form.qualification %}
           {% include "accounts/_form_field.html" with field=form.courses %}
 

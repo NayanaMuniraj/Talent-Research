@@ -29,6 +29,8 @@ class CandidateProfile(TimeStampedModel):
     # Personal (name and email live on the User)
     phone = models.CharField("phone number", max_length=16, blank=True, validators=[phone_validator])
 
+    city = models.CharField("city", max_length=80, blank=True)
+
     # Education
     qualification = models.CharField(
         "qualification", max_length=20, choices=Qualification.choices, blank=True
@@ -113,9 +115,13 @@ class CandidateProfile(TimeStampedModel):
             missing.append("Experience")
         if not self.pk or not self.skills.exists():
             missing.append("Skills")
+        if not self.city:
+            missing.append("City")
+        if not self.resume_id:
+            missing.append("Resume")
         return missing
 
-    REQUIRED_FIELD_COUNT = 5
+    REQUIRED_FIELD_COUNT = 7
 
     @property
     def completion_percent(self):

@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard - {{ SITE_NAME }}{% endblock %}
 {% block content %}
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h1 class="h4 card-title">Admin Dashboard</h1>
-      <p class="text-muted mb-0">
-        Signed in as {{ user.get_full_name }} ({{ user.email }}).
-      </p>
-      <hr>
-      <p class="mb-0 text-muted small">The full admin panel will be built in a later step. Use /admin/ for model management.</p>
-    </div>
-  </div>
+<h1 class="h4">Admin Dashboard</h1>
+<p>Candidates: {{ candidates }} | Paid rounds: {{ paid }} | Collected: ₹{{ revenue }}</p>
+<p>
+  <a class="btn btn-primary" href="{% url 'common:create_slots' %}">Create slots</a>
+  <a class="btn btn-outline-primary" href="{% url 'admin:interviews_portalsettings_changelist' %}">Settings</a>
+  <a class="btn btn-outline-primary" href="{% url 'admin:candidates_candidateprofile_changelist' %}">Candidates</a>
+  <a class="btn btn-outline-primary" href="{% url 'admin:assessments_question_changelist' %}">Question bank</a>
+</p>
+<div class="card"><div class="card-body">
+  <h2 class="h5">Awaiting review</h2>
+  {% for r in to_review %}
+    <p><a href="{% url 'admin:interviews_round_change' r.pk %}">{{ r.profile.full_name }}</a>
+      {% if r.slot %}- {{ r.slot.starts_at|date:"d M Y, H:i" }}{% endif %}</p>
+  {% empty %}<p>Nothing to review.</p>{% endfor %}
+</div></div>
 {% endblock %}

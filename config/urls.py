@@ -13,6 +13,7 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("candidate/", include("apps.candidates.urls")),
     path("candidate/test/", include("apps.assessments.urls")),
+    path("candidate/interview/", include("apps.interviews.urls")),
     path("interviewer/", include("apps.interviewers.urls")),
     path("client/", include("apps.clients.urls")),
     path("admin-panel/", include("apps.common.urls")),

@@ -37,6 +37,7 @@ class CandidateProfileForm(UserNameFieldsMixin, forms.ModelForm):
         model = CandidateProfile
         fields = (
             "phone",
+            "city",
             "qualification",
             "courses",
             "target_role",
@@ -44,6 +45,7 @@ class CandidateProfileForm(UserNameFieldsMixin, forms.ModelForm):
             "github_url",
         )
         widgets = {
+            "city": forms.TextInput(attrs=BOOTSTRAP_INPUT),
             "phone": forms.TextInput(attrs=BOOTSTRAP_INPUT | {"autocomplete": "tel"}),
             "qualification": forms.Select(attrs={"class": "form-select"}),
             "courses": forms.Textarea(attrs=BOOTSTRAP_INPUT | {"rows": 3}),

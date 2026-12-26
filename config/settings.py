@@ -115,6 +115,7 @@ LOCAL_APPS = [
     "apps.clients",
     "apps.common",
     "apps.assessments",
+    "apps.interviews",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS

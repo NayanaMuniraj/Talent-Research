@@ -1,0 +1,28 @@
+from datetime import timedelta
+
+from django.core.management import call_command
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from apps.accounts.models import User
+from apps.interviews.forms import SlotBatchForm
+
+
+class PortalTests(TestCase):
+    def test_pages_render_and_slots_are_created(self):
+        call_command("seed_questions", verbosity=0)
+        admin = User.objects.create_superuser("a@example.com", "Str0ng-pass!", first_name="A", last_name="B")
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(reverse("common:admin_dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("common:create_slots")).status_code, 200)
+        day = timezone.localdate() + timedelta(days=1)
+        form = SlotBatchForm({
+            "from_date": day, "to_date": day, "weekdays": [day.weekday()], "start_time": "10:00",
+            "end_time": "11:00", "duration_minutes": 30, "interviewer": "Ann", "min_experience": 0})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save(), 2)
+        user = User.objects.create_user("c@example.com", "Str0ng-pass!", first_name="C", last_name="D")
+        self.client.force_login(user)
+        for name in ("candidates:profile", "candidates:profile_edit", "interviews:home"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
