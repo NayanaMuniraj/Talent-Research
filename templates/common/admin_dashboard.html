@@ -5,14 +5,14 @@
 <p>Candidates: {{ candidates }} | Paid rounds: {{ paid }} | Collected: ₹{{ revenue }}</p>
 <p>
   <a class="btn btn-primary" href="{% url 'common:create_slots' %}">Create slots</a>
-  <a class="btn btn-outline-primary" href="{% url 'admin:interviews_portalsettings_changelist' %}">Settings</a>
+  <a class="btn btn-outline-primary" href="{% url 'common:settings' %}">Settings</a>
   <a class="btn btn-outline-primary" href="{% url 'common:candidates' %}">Candidates</a>
-  <a class="btn btn-outline-primary" href="{% url 'admin:assessments_question_changelist' %}">Question bank</a>
+  <a class="btn btn-outline-primary" href="{% url 'common:questions' %}">Question bank</a>
 </p>
 <div class="card"><div class="card-body">
   <h2 class="h5">Awaiting review</h2>
   {% for r in to_review %}
-    <p><a href="{% url 'admin:interviews_round_change' r.pk %}">{{ r.profile.full_name }}</a>
+    <p><a href="{% url 'common:review' r.pk %}">{{ r.profile.full_name }}</a>
       {% if r.slot %}- {{ r.slot.starts_at|date:"d M Y, H:i" }}{% endif %}</p>
   {% empty %}<p>Nothing to review.</p>{% endfor %}
 </div></div>

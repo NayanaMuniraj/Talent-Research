@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Settings - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<a href="{% url 'common:admin_dashboard' %}">&larr; Dashboard</a>
+<div class="card my-2"><div class="card-body">
+  <h1 class="h4">Settings</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <button type="submit" name="save" class="btn btn-primary">Save</button>
+  </form>
+</div></div>
+<div class="card"><div class="card-body">
+  <h2 class="h5">Job roles</h2>
+  <p>{% for r in roles %}{{ r.name }}{% if not r.is_active %} (inactive){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}No roles yet.{% endfor %}</p>
+  <form method="post">{% csrf_token %}{{ role_form.as_p }}
+    <button type="submit" name="add_role" class="btn btn-outline-primary">Add role</button>
+  </form>
+</div></div>
+{% endblock %}

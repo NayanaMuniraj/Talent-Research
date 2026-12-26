@@ -20,7 +20,7 @@
   <h2 class="h5">Interview rounds</h2>
   {% for r in rounds %}
     <p>₹{{ r.amount }} - {% if r.slot %}{{ r.slot.starts_at|date:"d M Y, H:i" }}{% else %}No slot{% endif %} - {{ r.get_result_display|default:"Pending" }}
-      <a href="{% url 'admin:interviews_round_change' r.pk %}">Enter review</a></p>
+      <a href="{% url 'common:review' r.pk %}">Enter review</a></p>
   {% empty %}<p>No paid rounds yet.</p>{% endfor %}
 </div></div>
 {% endblock %}

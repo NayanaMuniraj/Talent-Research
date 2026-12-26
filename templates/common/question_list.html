@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Question bank - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<a href="{% url 'common:admin_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h4 mt-2">Question bank ({{ page.paginator.count }})</h1>
+<p><a class="btn btn-primary" href="{% url 'common:question_add' %}">Add question</a></p>
+<form method="get" class="d-flex gap-2 mb-3">
+  <input class="form-control" name="q" value="{{ query }}" placeholder="Search questions">
+  <button type="submit" class="btn btn-outline-primary">Search</button>
+</form>
+<div class="card"><div class="card-body">
+  {% for q in page %}
+    <p><a href="{% url 'common:question_edit' q.pk %}">{{ q.text }}</a><br>
+      <small>{{ q.get_section_display }} | {{ q.skill|default:q.role|default:"General" }}{% if not q.is_active %} | Inactive{% endif %}</small></p>
+  {% empty %}<p>No questions found.</p>{% endfor %}
+  {% if page.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</div></div>
+{% endblock %}

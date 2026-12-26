@@ -47,3 +47,13 @@ class CandidatePagesTests(TestCase):
         self.client.force_login(User.objects.create_superuser("z@example.com", "Str0ng-pass!", first_name="Z", last_name="Z"))
         self.assertContains(self.client.get(url), "x@example.com")
         self.assertContains(self.client.get(detail), "Test attempts")
+
+class PanelPagesTests(TestCase):
+    def test_panel_pages_stay_on_site(self):
+        self.client.force_login(User.objects.create_superuser("s@example.com", "Str0ng-pass!", first_name="S", last_name="S"))
+        for name in ("common:settings", "common:questions", "common:question_add"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+        self.assertNotContains(self.client.get(reverse("common:admin_dashboard")), 'href="/admin/')
+        data = {"section": "aptitude", "experience_level": "any", "difficulty": "easy",
+                "text": "1+1?", "options": "2\n3", "answer": 1}
+        self.assertEqual(self.client.post(reverse("common:question_add"), data).status_code, 302)
