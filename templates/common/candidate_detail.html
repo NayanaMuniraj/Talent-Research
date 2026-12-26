@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.full_name }} - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<a href="{% url 'common:candidates' %}">&larr; Candidates</a>
+<div class="card my-3"><div class="card-body">
+  <h1 class="h4">{{ profile.full_name }}</h1>
+  <p>{{ profile.email }} | {{ profile.phone|default:"-" }} | {{ profile.city|default:"-" }}</p>
+  <p>{{ profile.get_qualification_display|default:"-" }} | {{ profile.target_role|default:"-" }} | {{ profile.experience_display|default:"-" }}</p>
+  <p>Skills: {{ profile.skills.all|join:", "|default:"-" }}</p>
+  {% for p in profile.projects.all %}<p><strong>{{ p.title }}</strong> {{ p.tech_stack }}<br>{{ p.description }}</p>{% endfor %}
+  {% if profile.resume %}<a class="btn btn-outline-primary" href="{% url 'candidates:document_download' profile.resume.pk %}">Download resume</a>{% endif %}
+</div></div>
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h5">Test attempts</h2>
+  {% for a in attempts %}
+    <p>{{ a.created_at|date:"d M Y, H:i" }} - {{ a.get_status_display }}{% if a.score_pct is not None %} - {{ a.score_pct }}% - {% if a.is_qualified %}Passed{% else %}Failed{% endif %}{% endif %}</p>
+  {% empty %}<p>No attempts yet.</p>{% endfor %}
+</div></div>
+<div class="card"><div class="card-body">
+  <h2 class="h5">Interview rounds</h2>
+  {% for r in rounds %}
+    <p>₹{{ r.amount }} - {% if r.slot %}{{ r.slot.starts_at|date:"d M Y, H:i" }}{% else %}No slot{% endif %} - {{ r.get_result_display|default:"Pending" }}
+      <a href="{% url 'admin:interviews_round_change' r.pk %}">Enter review</a></p>
+  {% empty %}<p>No paid rounds yet.</p>{% endfor %}
+</div></div>
+{% endblock %}

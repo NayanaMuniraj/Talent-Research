@@ -1,9 +1,10 @@
 from django.contrib import messages
-from django.db.models import Sum
-from django.shortcuts import redirect, render
+from django.db.models import Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
 
 from apps.accounts.models import User
+from apps.candidates.models import CandidateProfile
 
 from apps.interviews.forms import SlotBatchForm
 from apps.interviews.models import Round
@@ -35,6 +36,27 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
             to_review=paid.filter(test_passed=True, published=False, closed=False),
         )
         return context
+
+
+@admin_required
+def candidate_list(request):
+    query = request.GET.get("q", "").strip()
+    profiles = CandidateProfile.objects.select_related("user", "target_role")
+    if query:
+        profiles = profiles.filter(
+            Q(user__email__icontains=query) | Q(user__first_name__icontains=query)
+            | Q(user__last_name__icontains=query) | Q(phone__icontains=query))
+    return render(request, "common/candidate_list.html", {"profiles": profiles, "query": query})
+
+
+@admin_required
+def candidate_detail(request, pk):
+    profile = get_object_or_404(CandidateProfile.objects.select_related("user", "target_role"), pk=pk)
+    return render(request, "common/candidate_detail.html", {
+        "profile": profile,
+        "attempts": profile.test_attempts.all(),
+        "rounds": profile.rounds.filter(paid=True).select_related("slot"),
+    })
 
 
 @admin_required

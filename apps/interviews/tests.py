@@ -36,3 +36,14 @@ class ProjectRuleTests(TestCase):
         url = reverse("candidates:profile_edit")
         self.assertContains(self.client.post(url, data), "Add at least one project")
         self.assertEqual(self.client.post(url, data | {"experience_years": "0"}).status_code, 302)
+
+class CandidatePagesTests(TestCase):
+    def test_admin_sees_candidates_and_others_cannot(self):
+        user = User.objects.create_user("x@example.com", "Str0ng-pass!", first_name="Xa", last_name="Y")
+        url = reverse("common:candidates")
+        detail = reverse("common:candidate_detail", args=[user.candidate_profile.pk])
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(User.objects.create_superuser("z@example.com", "Str0ng-pass!", first_name="Z", last_name="Z"))
+        self.assertContains(self.client.get(url), "x@example.com")
+        self.assertContains(self.client.get(detail), "Test attempts")

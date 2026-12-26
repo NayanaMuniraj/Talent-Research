@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Candidates - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<a href="{% url 'common:admin_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h4 mt-2">Candidates</h1>
+<form method="get" class="d-flex gap-2 mb-3">
+  <input class="form-control" name="q" value="{{ query }}" placeholder="Name, email or phone">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+<div class="card"><div class="card-body table-responsive">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Experience</th><th>Rating</th></tr></thead>
+    <tbody>
+      {% for p in profiles %}
+        <tr>
+          <td><a href="{% url 'common:candidate_detail' p.pk %}">{{ p.full_name|default:p.email }}</a></td>
+          <td>{{ p.email }}</td><td>{{ p.phone|default:"-" }}</td>
+          <td>{{ p.target_role|default:"-" }}</td>
+          <td>{{ p.experience_display|default:"-" }}</td><td>{{ p.best_rating|default:"-" }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="6">No candidates found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}
